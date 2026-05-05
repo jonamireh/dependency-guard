@@ -30,8 +30,10 @@ import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
+import org.gradle.work.DisableCachingByDefault
 import javax.inject.Inject
 
+@DisableCachingByDefault(because = "Dependency Guard tasks compare against and may update project baseline files.")
 internal abstract class DependencyGuardListTask : DefaultTask() {
 
     init {
@@ -50,6 +52,7 @@ internal abstract class DependencyGuardListTask : DefaultTask() {
             projectPath = projectPath.get(),
             configurationName = configurationName,
             allowedFilter = dependencyGuardConfiguration.allowedFilter,
+            allowedDependencyFilter = dependencyGuardConfiguration.allowedDependencyFilter,
             baselineMap = dependencyGuardConfiguration.baselineMap,
             dependencies = dependencies,
         )

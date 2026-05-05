@@ -14,6 +14,7 @@ internal object DependencyVisitor {
         return when (val componentIdentifier = selected.id) {
             is ProjectComponentIdentifier -> ModuleDependency(
                 path = componentIdentifier.projectPath,
+                isTestFixture = isTestFixtureDependency(componentIdentifier),
             )
             is ModuleComponentIdentifier -> {
                 ArtifactDependency(
@@ -25,6 +26,15 @@ internal object DependencyVisitor {
             else -> {
                 null
             }
+        }
+    }
+
+    private fun ResolvedDependencyResult.isTestFixtureDependency(
+        projectComponentIdentifier: ProjectComponentIdentifier,
+    ): Boolean {
+        val testFixturesCapabilityName = "${projectComponentIdentifier.projectName}-test-fixtures"
+        return resolvedVariant.capabilities.any { capability ->
+            capability.name == testFixturesCapabilityName
         }
     }
 

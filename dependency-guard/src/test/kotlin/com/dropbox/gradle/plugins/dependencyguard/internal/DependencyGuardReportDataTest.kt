@@ -2,6 +2,7 @@ package com.dropbox.gradle.plugins.dependencyguard.internal
 
 import com.dropbox.gradle.plugins.dependencyguard.internal.utils.DependencyListDiffResult
 import com.dropbox.gradle.plugins.dependencyguard.models.ArtifactDependency
+import com.dropbox.gradle.plugins.dependencyguard.models.ModuleDependency
 import com.google.common.truth.Truth.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.fail
@@ -144,6 +145,41 @@ internal class DependencyGuardReportDataTest {
             .isEmpty()
     }
 
+    @Test
+    fun `legacy allowedFilter disallows dependency names`() {
+        val simpleReport = SAMPLE_REPORT.copy(
+            dependencies = listOf(
+                ArtifactDependency(
+                    group = "group",
+                    artifact = "artifact",
+                    version = "1"
+                )
+            ),
+            allowedFilter = { !it.contains("artifact") },
+        )
+
+        assertThat(simpleReport.disallowed.map { it.name })
+            .containsExactly("group:artifact:1")
+    }
+
+    @Test
+    fun `allowedDependencyFilter disallows dependency models`() {
+        val simpleReport = SAMPLE_REPORT.copy(
+            dependencies = listOf(
+                ModuleDependency(
+                    path = ":fixture-lib",
+                    isTestFixture = true,
+                )
+            ),
+            allowedDependencyFilter = { dependency ->
+                dependency !is ModuleDependency || !dependency.isTestFixture
+            },
+        )
+
+        assertThat(simpleReport.disallowed.map { it.name })
+            .containsExactly(":fixture-lib")
+    }
+
     private class TestDelegate {
         private val projectDirOutputFile = File.createTempFile("projectDir", ".txt")
         private val reportWriter = DependencyGuardListReportWriter(
@@ -167,6 +203,7 @@ internal class DependencyGuardReportDataTest {
             projectPath = PROJECT_PATH,
             configurationName = CONFIGURATION_NAME,
             allowedFilter = { true },
+            allowedDependencyFilter = { true },
             baselineMap = { it },
             dependencies = listOf()
         )

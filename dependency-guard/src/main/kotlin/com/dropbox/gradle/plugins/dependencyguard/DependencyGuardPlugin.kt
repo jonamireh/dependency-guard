@@ -3,8 +3,10 @@ package com.dropbox.gradle.plugins.dependencyguard
 import com.dropbox.gradle.plugins.dependencyguard.internal.DependencyTreeDiffTaskNames
 import com.dropbox.gradle.plugins.dependencyguard.internal.list.DependencyGuardListTask
 import com.dropbox.gradle.plugins.dependencyguard.internal.tree.DependencyTreeDiffTask
+import org.gradle.api.Action
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.Task
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.language.base.plugins.LifecycleBasePlugin
 
@@ -49,9 +51,8 @@ public class DependencyGuardPlugin : Plugin<Project> {
         // Only add to the "check" lifecycle task if the base plugin is applied
         target.pluginManager.withPlugin("base") {
             // Attach the "dependencyGuard" task to the "check" lifecycle task
-            target.tasks.named(LifecycleBasePlugin.CHECK_TASK_NAME).configure {
-                this.dependsOn(dependencyGuardTask)
-            }
+            target.tasks.named(LifecycleBasePlugin.CHECK_TASK_NAME)
+                .configure(Action<Task> { dependsOn(dependencyGuardTask) })
         }
     }
 
@@ -61,15 +62,15 @@ public class DependencyGuardPlugin : Plugin<Project> {
     ): TaskProvider<DependencyGuardListTask> {
         return target.tasks.register(
             DEPENDENCY_GUARD_BASELINE_TASK_NAME,
-            DependencyGuardListTask::class.java
-        ) {
-            val task = this
-            task.setParams(
-                project = target,
-                extension = extension,
-                shouldBaseline = true
-            )
-        }
+            DependencyGuardListTask::class.java,
+            Action<DependencyGuardListTask> {
+                setParams(
+                    project = target,
+                    extension = extension,
+                    shouldBaseline = true
+                )
+            }
+        )
     }
 
     private fun registerDependencyGuardTask(
@@ -78,14 +79,15 @@ public class DependencyGuardPlugin : Plugin<Project> {
     ): TaskProvider<DependencyGuardListTask> {
         return target.tasks.register(
             DEPENDENCY_GUARD_TASK_NAME,
-            DependencyGuardListTask::class.java
-        ) {
-            setParams(
-                project = target,
-                extension = extension,
-                shouldBaseline = false
-            )
-        }
+            DependencyGuardListTask::class.java,
+            Action<DependencyGuardListTask> {
+                setParams(
+                    project = target,
+                    extension = extension,
+                    shouldBaseline = false
+                )
+            }
+        )
     }
 
     private fun registerTreeDiffTasks(
@@ -94,43 +96,41 @@ public class DependencyGuardPlugin : Plugin<Project> {
         baselineTask: TaskProvider<DependencyGuardListTask>,
         guardTask: TaskProvider<DependencyGuardListTask>
     ) {
-        extension.configurations.all {
+        extension.configurations.all(Action<DependencyGuardConfiguration> {
             val dependencyGuardConfiguration = this
-            if (dependencyGuardConfiguration.tree) {
+            if (tree) {
                 val taskClass = DependencyTreeDiffTask::class.java
 
                 val treeGuardTask = target.tasks.register(
                     DependencyTreeDiffTaskNames.createDependencyTreeTaskNameForConfiguration(
                         configurationName = dependencyGuardConfiguration.configurationName
                     ),
-                    taskClass
-                ) {
-                    setParams(
-                        project = target,
-                        configurationName = dependencyGuardConfiguration.configurationName,
-                        shouldBaseline = false
-                    )
-                }
-                guardTask.configure {
-                    dependsOn(treeGuardTask)
-                }
+                    taskClass,
+                    Action<DependencyTreeDiffTask> {
+                        setParams(
+                            project = target,
+                            configurationName = dependencyGuardConfiguration.configurationName,
+                            shouldBaseline = false
+                        )
+                    }
+                )
+                guardTask.configure(Action<DependencyGuardListTask> { dependsOn(treeGuardTask) })
 
                 val treeBaselineTask = target.tasks.register(
                     DependencyTreeDiffTaskNames.createDependencyTreeBaselineTaskNameForConfiguration(
                         configurationName = dependencyGuardConfiguration.configurationName
                     ),
-                    taskClass
-                ) {
-                    setParams(
-                        project = target,
-                        configurationName = dependencyGuardConfiguration.configurationName,
-                        shouldBaseline = true
-                    )
-                }
-                baselineTask.configure {
-                    dependsOn(treeBaselineTask)
-                }
+                    taskClass,
+                    Action<DependencyTreeDiffTask> {
+                        setParams(
+                            project = target,
+                            configurationName = dependencyGuardConfiguration.configurationName,
+                            shouldBaseline = true
+                        )
+                    }
+                )
+                baselineTask.configure(Action<DependencyGuardListTask> { dependsOn(treeBaselineTask) })
             }
-        }
+        })
     }
 }

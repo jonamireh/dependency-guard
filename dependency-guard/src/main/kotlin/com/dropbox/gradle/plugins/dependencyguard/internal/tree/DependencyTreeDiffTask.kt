@@ -16,7 +16,9 @@ import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
+import org.gradle.work.DisableCachingByDefault
 
+@DisableCachingByDefault(because = "Dependency Guard tasks compare against and may update project baseline files.")
 internal abstract class DependencyTreeDiffTask : DefaultTask() {
 
     init {

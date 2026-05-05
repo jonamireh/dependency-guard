@@ -1,5 +1,6 @@
 package com.dropbox.gradle.plugins.dependencyguard
 
+import com.dropbox.gradle.plugins.dependencyguard.models.Dependency
 import org.gradle.api.Named
 import org.gradle.api.tasks.Input
 import javax.inject.Inject
@@ -40,6 +41,12 @@ public open class DependencyGuardConfiguration @Inject constructor(
      */
     @get:Input
     public var allowedFilter: (dependencyName: String) -> Boolean = { true }
+
+    /**
+     * Rule to determine if a dependency will be allowed, with access to the dependency model.
+     */
+    @get:Input
+    public var allowedDependencyFilter: (dependency: Dependency) -> Boolean = { true }
 
     /**
      * Modify a dependency name or remove it (by returning null) from the baseline file

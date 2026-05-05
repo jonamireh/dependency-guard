@@ -1,9 +1,9 @@
 package com.dropbox.gradle.plugins.dependencyguard.models
 
-internal data class ArtifactDependency(
-    val group: String,
-    val artifact: String,
-    val version: String,
+public data class ArtifactDependency(
+    public val group: String,
+    public val artifact: String,
+    public val version: String,
 ) : Dependency {
     override val name: String get() = "$group:$artifact:$version"
 }

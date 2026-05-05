@@ -9,6 +9,7 @@ internal data class DependencyGuardReportData(
     val configurationName: String,
     val dependencies: List<Dependency>,
     val allowedFilter: (dependencyName: String) -> Boolean,
+    val allowedDependencyFilter: (dependency: Dependency) -> Boolean,
     /**
      * Transform or remove (with null) dependencies in the baseline
      */
@@ -43,7 +44,7 @@ internal data class DependencyGuardReportData(
     }
 
     val disallowed: List<Dependency> = dependencies
-        .filter { !allowedFilter(it.name) }
+        .filter { !allowedFilter(it.name) || !allowedDependencyFilter(it) }
         .distinct()
         .sortedBy { it.name }
 

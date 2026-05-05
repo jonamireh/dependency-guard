@@ -4,11 +4,12 @@ plugins {
 }
 
 android {
-    compileSdk = 31
+    namespace = "com.dropbox.dependency.guard.sample.app"
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 23
-        targetSdk = 31
+        targetSdk = 36
     }
 }
 

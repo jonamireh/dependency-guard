@@ -10,12 +10,8 @@ class GradleVersionArgumentsProvider : ArgumentsProvider {
 
     override fun provideArguments(context: ExtensionContext?): Stream<out Arguments> = Stream
         .of(
-            ParameterizedPluginArgs(gradleVersion = GradleVersion.version("7.4.2"), withConfigurationCache = false),
-            ParameterizedPluginArgs(gradleVersion = GradleVersion.version("7.4.2"), withConfigurationCache = true),
-            ParameterizedPluginArgs(gradleVersion = GradleVersion.version("7.5.1"), withConfigurationCache = false),
-            ParameterizedPluginArgs(gradleVersion = GradleVersion.version("7.5.1"), withConfigurationCache = true),
-            ParameterizedPluginArgs(gradleVersion = GradleVersion.version("7.6"), withConfigurationCache = false),
-            ParameterizedPluginArgs(gradleVersion = GradleVersion.version("7.6"), withConfigurationCache = true),
+            ParameterizedPluginArgs(gradleVersion = GradleVersion.version("9.4.1"), withConfigurationCache = false),
+            ParameterizedPluginArgs(gradleVersion = GradleVersion.version("9.4.1"), withConfigurationCache = true),
         )
         .map(Arguments::of)
 }

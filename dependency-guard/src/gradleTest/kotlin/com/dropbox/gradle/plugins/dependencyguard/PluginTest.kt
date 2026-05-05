@@ -5,6 +5,9 @@ import com.dropbox.gradle.plugins.dependencyguard.fixture.Builder.buildAndFail
 import com.dropbox.gradle.plugins.dependencyguard.fixture.ConfiguredProject
 import com.dropbox.gradle.plugins.dependencyguard.fixture.FullProject
 import com.dropbox.gradle.plugins.dependencyguard.fixture.SimpleProject
+import com.dropbox.gradle.plugins.dependencyguard.fixture.TestFixturesProject
+import com.dropbox.gradle.plugins.dependencyguard.fixture.TestFixturesProject.ProjectType.ANDROID
+import com.dropbox.gradle.plugins.dependencyguard.fixture.TestFixturesProject.ProjectType.JAVA
 import com.dropbox.gradle.plugins.dependencyguard.util.assertFileExistsWithContentEqual
 import com.dropbox.gradle.plugins.dependencyguard.util.replaceText
 import com.google.common.truth.Truth.assertThat
@@ -36,7 +39,7 @@ class PluginTest {
         if (args.withConfigurationCache) {
             // verify configuration-cache related stuff
             assertThat(result.output)
-                .contains("Calculating task graph as no configuration cache is available for tasks: :lib:dependencyGuard")
+                .contains("Calculating task graph as no cached configuration is available for tasks: :lib:dependencyGuard")
             assertThat(result.output)
                 .contains("Configuration cache entry stored.")
         }
@@ -284,7 +287,7 @@ class PluginTest {
 
         if (args.withConfigurationCache) {
             // verify configuration cache is supported
-            assertThat(result.output).contains("Calculating task graph as no configuration cache is available for tasks: dependencyGuard")
+            assertThat(result.output).contains("Calculating task graph as no cached configuration is available for tasks: dependencyGuard")
             assertThat(result.output).contains("Configuration cache entry stored.")
         }
     }
@@ -318,5 +321,35 @@ class PluginTest {
         )
 
         assertThat(result.output).contains("Dependency Guard could not resolve the configurations named [releaseCompileClasspath] for :lib")
+    }
+
+    @ParameterizedPluginTest
+    fun `allowedDependencyFilter can inspect Java test fixture project dependencies`(
+        args: ParameterizedPluginArgs,
+    ): Unit = TestFixturesProject(JAVA).use { project ->
+        val result = buildAndFail(
+            gradleVersion = args.gradleVersion,
+            withConfigurationCache = args.withConfigurationCache,
+            project = project,
+            args = arrayOf(":consumer:dependencyGuard")
+        )
+
+        assertThat(result.output).contains("Disallowed Dependencies found in :consumer for the configuration \"compileClasspath\"")
+        assertThat(result.output).contains("\":fixture-lib\",")
+    }
+
+    @ParameterizedPluginTest
+    fun `allowedDependencyFilter can inspect Android test fixture project dependencies`(
+        args: ParameterizedPluginArgs,
+    ): Unit = TestFixturesProject(ANDROID).use { project ->
+        val result = buildAndFail(
+            gradleVersion = args.gradleVersion,
+            withConfigurationCache = args.withConfigurationCache,
+            project = project,
+            args = arrayOf(":consumer:dependencyGuard")
+        )
+
+        assertThat(result.output).contains("Disallowed Dependencies found in :consumer for the configuration \"debugCompileClasspath\"")
+        assertThat(result.output).contains("\":fixture-lib\",")
     }
 }

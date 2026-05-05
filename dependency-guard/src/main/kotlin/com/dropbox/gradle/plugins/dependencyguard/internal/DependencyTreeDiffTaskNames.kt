@@ -16,7 +16,7 @@ internal object DependencyTreeDiffTaskNames {
             if (firstChar.isUpperCase()) {
                 return this
             } else {
-                firstChar.toUpperCase() + substring(1)
+                firstChar.uppercaseChar() + substring(1)
             }
         }
     }

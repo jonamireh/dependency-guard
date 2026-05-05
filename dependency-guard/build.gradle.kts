@@ -1,9 +1,8 @@
-import com.vanniktech.maven.publish.SonatypeHost.S01
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
   `kotlin-dsl`
-  alias(libs.plugins.kotlin.jvm)
   alias(libs.plugins.dokka)
   alias(libs.plugins.mavenPublish)
   alias(libs.plugins.binaryCompatibilityValidator)
@@ -18,23 +17,19 @@ val VERSION_NAME: String by project
 version = VERSION_NAME
 
 tasks.withType<KotlinCompile>().configureEach {
-  kotlinOptions {
-    jvmTarget = "1.8"
-    // Because Gradle's Kotlin handling, this falls out of date quickly
-    apiVersion = "1.4"
-    languageVersion = "1.4"
+  compilerOptions {
+    jvmTarget.set(JvmTarget.JVM_1_8)
 
     // We use class SAM conversions because lambdas compiled into invokedynamic are not
     // Serializable, which causes accidental headaches with Gradle configuration caching. It's
     // easier for us to just use the previous anonymous classes behavior
-    @Suppress("SuspiciousCollectionReassignment")
-    freeCompilerArgs += "-Xsam-conversion=class"
+    freeCompilerArgs.add("-Xsam-conversions=class")
   }
 }
 
 java {
   toolchain {
-    languageVersion.set(JavaLanguageVersion.of(11))
+    languageVersion.set(JavaLanguageVersion.of(21))
   }
 }
 
@@ -53,10 +48,6 @@ gradlePlugin {
       implementationClass = "com.dropbox.gradle.plugins.dependencyguard.DependencyGuardPlugin"
     }
   }
-}
-
-mavenPublish {
-  sonatypeHost = S01
 }
 
 dependencies {
@@ -89,6 +80,7 @@ testing {
       dependencies {
         // gradleTest test suite depends on the production code in tests
         implementation(project())
+        implementation(gradleTestKit())
         implementation(libs.truth)
       }
 

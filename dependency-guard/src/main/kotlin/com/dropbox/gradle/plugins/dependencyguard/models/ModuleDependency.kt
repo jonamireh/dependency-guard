@@ -1,7 +1,8 @@
 package com.dropbox.gradle.plugins.dependencyguard.models
 
-internal data class ModuleDependency(
-    val path: String,
+public data class ModuleDependency(
+    public val path: String,
+    public val isTestFixture: Boolean = false,
 ) : Dependency {
     override val name: String get() = path
 }

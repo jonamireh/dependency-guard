@@ -21,17 +21,19 @@ internal class AsciiDependencyReportRenderer2 : TextReportRenderer() {
     private var dependencyGraphRenderer: DependencyGraphsRenderer? = null
 
     fun prepareVisit() {
-        val renderer = GraphRenderer(textOutput)
+        val output = checkNotNull(textOutput)
+        val renderer = GraphRenderer(output)
         dependencyGraphRenderer =
-            DependencyGraphsRenderer(textOutput, renderer, NodeRenderer.NO_OP, SimpleNodeRenderer())
+            DependencyGraphsRenderer(output, renderer, NodeRenderer.NO_OP, SimpleNodeRenderer())
     }
 
     fun render(resolvedComponentResult: ResolvedComponentResult) {
         val root = RenderableModuleResult(resolvedComponentResult)
 
         if (root.children.isEmpty()) {
-            textOutput.withStyle(StyledTextOutput.Style.Info).text("No dependencies")
-            textOutput.println()
+            val output = checkNotNull(textOutput)
+            output.withStyle(StyledTextOutput.Style.Info).text("No dependencies")
+            output.println()
             return
         }
         dependencyGraphRenderer!!.render(listOf(root))

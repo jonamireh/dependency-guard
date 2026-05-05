@@ -97,6 +97,11 @@ dependencyGuard {
 }
 ```
 
+`allowedDependencyFilter` receives a `Dependency` model. For project dependencies,
+`ModuleDependency.isTestFixture` can be used to allow or disallow dependencies on another
+project's test fixtures. If both `allowedFilter` and `allowedDependencyFilter` are configured,
+both filters must return `true` for a dependency to be allowed.
+
 ![](docs/images/007-filter-dependencies.gif)
 
 ## Configuring Your Dependency Baseline (Optional)
@@ -208,9 +213,13 @@ dependencyGuard {
     // Tree Report
     tree = false // Defaults to false
 
-    // Filter through dependencies and return true if allowed.  Build will fail if unallowed.
-    allowedFilter = {dependencyName: String ->
-        return true // Defaults to true
+    // Filter through dependency names and return true if allowed.  Build will fail if unallowed.
+    allowedFilter = { dependencyName: String ->
+      return true // Defaults to true
+    }
+    // Filter through dependency models and return true if allowed. Build will fail if unallowed.
+    allowedDependencyFilter = { dependency: com.dropbox.gradle.plugins.dependencyguard.models.Dependency ->
+      return true // Defaults to true
     }
     // Modify a dependency name or remove it (by returning null) from the baseline file
     baselineMap = { dependencyName: String ->
@@ -274,5 +283,3 @@ buildscript {
     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
     See the License for the specific language governing permissions and
     limitations under the License.
-
-
